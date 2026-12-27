@@ -1,0 +1,65 @@
+# Shipment MCP
+
+An [MCP](https://modelcontextprotocol.io) server that lets AI assistants such as Claude create, look up and update shipments. Built with Spring Boot and Spring AI, with data stored in PostgreSQL.
+
+It only knows about shipments created through its own tools. It does not fetch live tracking data from carriers.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `create_shipment` | Creates a shipment from an origin, a destination and an optional carrier |
+| `get_shipment` | Returns one shipment by ID, e.g. `SHP-1001` |
+| `get_shipment_status` | Returns a shipment's carrier, status, detail and last update |
+| `list_shipments` | Lists all shipments, optionally filtered by status |
+| `update_shipment_status` | Changes the status and replaces the detail text |
+
+Statuses: `CREATED`, `LABEL_FAILED`, `IN_TRANSIT`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`.
+
+## Run it
+
+You need Java 25 and Docker.
+
+1. Start PostgreSQL, using your own password:
+
+   ```bash
+   docker run -d --name shipment-db \
+     -e POSTGRES_DB=shipments \
+     -e POSTGRES_USER=shipment \
+     -e POSTGRES_PASSWORD=choose-a-password \
+     -p 127.0.0.1:5432:5432 \
+     -v shipment-data:/var/lib/postgresql/data \
+     postgres:16
+   ```
+
+2. Start the server with the same password:
+
+   ```bash
+   DB_PASSWORD=choose-a-password ./gradlew bootRun
+   ```
+
+   The table is created on first start.
+
+3. Connect Claude Code:
+
+   ```bash
+   claude mcp add --transport http shipment http://localhost:8080/mcp
+   ```
+
+The server has no authentication, so do not expose port 8080 to a network you don't trust.
+
+## Configuration
+
+| Variable | Default |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/shipments` |
+| `DB_USER` | `shipment` |
+| `DB_PASSWORD` | none, must be set |
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+Tests use an in-memory H2 database. To run them against PostgreSQL, set `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD`. Use an empty database, because the tests expect no existing shipments.
