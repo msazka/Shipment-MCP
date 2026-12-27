@@ -1,0 +1,6 @@
+# Tests use in-memory H2 unless TEST_DB_URL points at a PostgreSQL database.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:h2:mem:shipments;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    username: ${TEST_DB_USER:sa}
+    password: ${TEST_DB_PASSWORD:}

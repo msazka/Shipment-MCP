@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: shipment-mcp
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shipments}
+    username: ${DB_USER:shipment}
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      mode: always
+  ai:
+    mcp:
+      server:
+        name: shipment-mcp
+        version: 0.1.0
+        protocol: STREAMABLE
