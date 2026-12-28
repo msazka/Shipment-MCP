@@ -4,6 +4,27 @@ An [MCP](https://modelcontextprotocol.io) server that lets AI assistants such as
 
 It only knows about shipments created through its own tools. It does not fetch live tracking data from carriers.
 
+## What this project covers
+
+- Creating shipments, looking them up, listing them and updating their status from an AI assistant
+- An MCP server over streamable HTTP, at `http://localhost:8080/mcp`
+- Storage in PostgreSQL, so shipments survive a restart
+- Local-only access: requests from other hosts or websites are rejected
+- Automated tests for the tools and the access check
+
+Not covered: live carrier tracking, user accounts or login, and a web interface.
+
+## Requirements
+
+| Requirement | Used for |
+|---|---|
+| Java 25 (JDK) | Building and running the server |
+| Docker | Running PostgreSQL 16. You can use your own PostgreSQL instead |
+| Claude Code or another MCP client that supports streamable HTTP | Using the tools |
+| Free ports 8080 and 5432 | The server and the database |
+
+You don't need to install Gradle, because the included `./gradlew` script downloads it. Spring Boot 4.2, Spring AI 2.1 and the other libraries are downloaded during the build.
+
 ## Tools
 
 | Tool | What it does |
@@ -18,7 +39,12 @@ Statuses: `CREATED`, `LABEL_FAILED`, `IN_TRANSIT`, `OUT_FOR_DELIVERY`, `DELIVERE
 
 ## Run it
 
-You need Java 25 and Docker.
+Clone the project first:
+
+```bash
+git clone https://github.com/msazka/Shipment-MCP.git
+cd Shipment-MCP
+```
 
 1. Create your local configuration. Git ignores this file:
 
@@ -44,7 +70,9 @@ You need Java 25 and Docker.
    DB_PASSWORD=choose-a-password ./gradlew bootRun
    ```
 
-   The table is created on first start.
+   The table is created on first start. Keep this terminal open while you use the server.
+
+   To avoid typing the password each time, replace `${DB_PASSWORD}` in your `application.yaml` with it. Never put it in `application.yaml.example`, which is committed.
 
 4. Connect Claude Code:
 
@@ -53,6 +81,15 @@ You need Java 25 and Docker.
    ```
 
 The server has no authentication, so it only accepts connections from your own computer (`server.address` in `application.yaml`) and rejects requests whose `Host` or `Origin` is not `localhost` or `127.0.0.1` (`McpSecurityConfig`). Add authentication before changing that.
+
+## Example requests
+
+Once connected, ask your assistant in plain language:
+
+- "Create a shipment from Karachi to Hamburg with DHL"
+- "Where is SHP-1001?"
+- "Mark SHP-1001 as in transit"
+- "List all delivered shipments"
 
 ## Configuration
 
