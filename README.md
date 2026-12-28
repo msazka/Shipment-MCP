@@ -20,7 +20,13 @@ Statuses: `CREATED`, `LABEL_FAILED`, `IN_TRANSIT`, `OUT_FOR_DELIVERY`, `DELIVERE
 
 You need Java 25 and Docker.
 
-1. Start PostgreSQL, using your own password:
+1. Create your local configuration. Git ignores this file:
+
+   ```bash
+   cp src/main/resources/application.yaml.example src/main/resources/application.yaml
+   ```
+
+2. Start PostgreSQL, using your own password:
 
    ```bash
    docker run -d --name shipment-db \
@@ -32,7 +38,7 @@ You need Java 25 and Docker.
      postgres:16
    ```
 
-2. Start the server with the same password:
+3. Start the server with the same password:
 
    ```bash
    DB_PASSWORD=choose-a-password ./gradlew bootRun
@@ -40,7 +46,7 @@ You need Java 25 and Docker.
 
    The table is created on first start.
 
-3. Connect Claude Code:
+4. Connect Claude Code:
 
    ```bash
    claude mcp add --transport http shipment http://localhost:8080/mcp
@@ -57,6 +63,8 @@ The server has no authentication, so it only accepts connections from your own c
 | `DB_PASSWORD` | none, must be set |
 
 ## Tests
+
+Create `application.yaml` first (step 1 above).
 
 ```bash
 ./gradlew test
