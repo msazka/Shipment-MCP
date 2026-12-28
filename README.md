@@ -46,7 +46,7 @@ You need Java 25 and Docker.
    claude mcp add --transport http shipment http://localhost:8080/mcp
    ```
 
-The server has no authentication, so it only accepts connections from your own computer (`server.address` in `application.yaml`). Add authentication before changing that.
+The server has no authentication, so it only accepts connections from your own computer (`server.address` in `application.yaml`) and rejects requests whose `Host` or `Origin` is not `localhost` or `127.0.0.1` (`McpSecurityConfig`). Add authentication before changing that.
 
 ## Configuration
 
